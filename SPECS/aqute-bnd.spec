@@ -34,7 +34,7 @@
 
 Name:           %{?scl_prefix}%{pkg_name}
 Version:        0.0.363
-Release:        11.7%{?dist}
+Release:        11.11%{?dist}
 Summary:        BND Tool
 License:        ASL 2.0
 URL:            http://www.aQute.biz/Code/Bnd
@@ -50,8 +50,8 @@ Patch0:         0001-Port-to-Ant-1.9.patch
 
 BuildArch:      noarch
 
-BuildRequires:  %{?scl_prefix}javapackages-tools
-BuildRequires:  %{?scl_prefix}ant
+BuildRequires:  %{?scl_prefix_java_common}javapackages-tools
+BuildRequires:  %{?scl_prefix_java_common}ant
 
 
 %description
@@ -111,14 +111,14 @@ export LANG=en_US.utf8
 export OPT_JAR_LIST=:
 export CLASSPATH=$(build-classpath ant)
 
-%{javac} -d target/classes -target 1.5 -source 1.5 $(find src/main/java -type f -name "*.java")
-%{javadoc} -d target/site/apidocs -sourcepath src/main/java aQute.lib.header aQute.lib.osgi aQute.lib.qtokens aQute.lib.filter
+/usr/bin/javac -d target/classes -target 1.5 -source 1.5 $(find src/main/java -type f -name "*.java")
+/usr/bin/javadoc -d target/site/apidocs -sourcepath src/main/java aQute.lib.header aQute.lib.osgi aQute.lib.qtokens aQute.lib.filter
 cp -p LICENSE maven-dependencies.txt plugin.xml pom.xml target/classes
 for f in $(find aQute/ -type f -not -name "*.class"); do
     cp -p $f target/classes/$f
 done
 pushd target/classes
-%{jar} cmf ../../META-INF/MANIFEST.MF ../%{pkg_name}-%{version}.jar *
+/usr/bin/jar cmf ../../META-INF/MANIFEST.MF ../%{pkg_name}-%{version}.jar *
 popd
 %{?scl:EOF}
 
@@ -138,17 +138,26 @@ cp -pr target/site/apidocs/* %{buildroot}%{_javadocdir}/%{name}
 %add_maven_depmap JPP-%{pkg_name}.pom %{pkg_name}.jar
 %{?scl:EOF}
 
-%files
+%files -f .mfiles
 %doc LICENSE
-%{_javadir}/%{pkg_name}.jar
-%{_mavenpomdir}/JPP-%{pkg_name}.pom
-%{_mavendepmapfragdir}/%{pkg_name}
 
 %files javadoc
 %doc LICENSE
 %{_javadocdir}/%{name}
 
 %changelog
+* Tue Jan 13 2015 Michael Simacek <msimacek@redhat.com> - 0.0.363-11.11
+- Mass rebuild 2015-01-13
+
+* Thu Jan 08 2015 Michal Srb <msrb@redhat.com> - 0.0.363-11.10
+- Workaround issue with alternatives on RHEL6
+
+* Wed Jan 07 2015 Michal Srb <msrb@redhat.com> - 0.0.363-11.9
+- Migrate to .mfiles
+
+* Tue Jan 06 2015 Michael Simacek <msimacek@redhat.com> - 0.0.363-11.8
+- Mass rebuild 2015-01-06
+
 * Mon May 26 2014 Mikolaj Izdebski <mizdebsk@redhat.com> - 0.0.363-11.7
 - Mass rebuild 2014-05-26
 
